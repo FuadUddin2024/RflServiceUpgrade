@@ -1,0 +1,109 @@
+﻿@model CSWMS.Models.ViewModel.CustomerFeedbackViewModel
+@{
+    Layout = "~/Views/Shared/_CustomerFeedbackLayout.cshtml";
+}
+
+<script src="https://code.jquery.com/jquery-4.0.0.js" integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U=" crossorigin="anonymous"></script>
+<main class="container py-4">
+    <div class="crumb mb-3">🏠 &nbsp;›&nbsp; কাস্টমার সার্ভিস মূল্যায়ন ফর্ম</div>
+
+    <div class="card card-form mx-auto" style="max-width:820px;">
+        <div class="form-head">
+            <h1>কাস্টমার সার্ভিস ম্যানেজমেন্ট</h1>
+            <h2>গ্রাহক সেবা মূল্যায়ন ফর্ম</h2>
+            <span class="sr">
+                টিকিট নম্বর - @Model.TicketID.ToString()
+            </span>
+        </div>
+
+        <form class="card-body p-4 p-md-5"  asp-controller="CustomerFeedback" asp-action="SaveCustomerQuestions" method="post">
+            @{
+                <input type="hidden" name="TicketID" value="@Model.TicketID" />
+                int Index = 1;
+                @for (int i = 0; i < Model.CustomerQuestion.Count; i++)
+                {
+                    var item = Model.CustomerQuestion[i];
+                    var n = i + 1;
+                    var hasC = !string.IsNullOrWhiteSpace(item.OptionC);
+
+                    <div class="q row align-items-center g-2">
+                        <label class="title col-md-5">@item.CustomerQuestion<span class="req">*</span></label>
+
+                        <input type="hidden" name="feedbacks[@i].QuestionID" value="@item.CustomerQuestionID" />
+                        <input type="hidden" name="feedbacks[@i].TicketID" value="@Model.TicketID" />
+
+                        <div class="col-md-7 d-flex flex-wrap gap-2">
+                            @if (!string.IsNullOrWhiteSpace(item.OptionA))
+                            {
+                                <div class="choice good">
+                                    <input type="radio" name="feedbacks[@i].Answers" id="q@(n)a" value="@item.OptionA" required />
+                                    <label for="q@(n)a">@item.OptionA</label>
+                                </div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.OptionB))
+                            {
+                                <div class="choice @(hasC ? "mid" : "bad")">
+                                    <input type="radio" name="feedbacks[@i].Answers" id="q@(n)b" value="@item.OptionB" />
+                                    <label for="q@(n)b">@item.OptionB</label>
+                                </div>
+                            }
+                            @if (hasC)
+                            {
+                                <div class="choice bad">
+                                    <input type="radio" name="feedbacks[@i].Answers" id="q@(n)c" value="@item.OptionC" />
+                                    <label for="q@(n)c">@item.OptionC</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+            }
+            <div class="rate-bar mt-3">সার্ভিস গ্রহনের অভিজ্ঞতাকে মূল্যায়ন<span class="req">*</span></div>
+            <div class="text-center py-3">
+                <div class="stars" id="stars">
+                    <input type="radio" name="star" id="s5" value="5"><label for="s5" title="৫">★</label>
+                    <input type="radio" name="star" id="s4" value="4"><label for="s4" title="৪">★</label>
+                    <input type="radio" name="star" id="s3" value="3"><label for="s3" title="৩">★</label>
+                    <input type="radio" name="star" id="s2" value="2"><label for="s2" title="২">★</label>
+                    <input type="radio" name="star" id="s1" value="1"><label for="s1" title="১">★</label>
+                </div>
+                <div class="score mt-2"><span id="score">০</span> / ৫</div>
+                <input type="hidden" name="reviewscore" id="reviewscore" />
+            </div>
+
+            <div class="mb-3">
+                <label for="msg" class="form-label fw-semibold">আপনার মূল্যবান পরামর্শ প্রদান করুন</label>
+                <textarea id="msg" class="form-control" name="commenttext" rows="4" placeholder="এখানে লিখুন..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-submit">সাবমিট</button>
+        </form>
+
+        <div class="foot d-flex flex-wrap justify-content-between gap-2">
+            <strong>কাস্টমার সার্ভিস ম্যানেজমেন্ট।</strong>
+            <span>
+                <strong>মোবাইল :</strong> <a href="tel:09613-737777">09613-737777</a>, <a href="tel:08007777777">08007777777 (টোল ফ্রী)</a>
+            </span>
+        </div>
+    </div>
+</main>
+@if (ViewBag.IsSubmitted == true)
+{
+    <script>
+        alert('ধন্যবাদ! আপনার মূল্যায়ন জমা হয়েছে।');
+    </script>
+}
+<script>
+    const bn = ['০', '১', '২', '৩', '৪', '৫'];
+
+    document.querySelectorAll('#stars input').forEach(i =>
+        i.addEventListener('change', () => {
+            const value = i.value;          // English: 1, 2, 3...
+            const score = bn[value];        // Bangla: ১, ২, ৩...
+
+            document.getElementById('score').textContent = score;
+            $('#reviewscore').val(value);  // English value
+        })
+    );
+</script>

@@ -1,0 +1,10 @@
+﻿<script>
+    function StatusClass(status)
+    {
+        var s = (status ?? "").ToLower();
+        if (s.includes("complete")) return "green";
+        if (s.includes("unsolved")) return "red";
+        if (s.includes("cancel")) return "orange";
+        return "amber"; // unsolved / pending / anything else
+    }
+</script>

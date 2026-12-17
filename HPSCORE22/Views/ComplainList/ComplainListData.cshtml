@@ -1,0 +1,281 @@
+﻿@model CSWMS.Models.ViewModel.ComplainViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutFull.cshtml";
+}
+
+<div class="tal-page container-fluid p-3 p-md-4">
+
+    <!-- ===== Page header ===== -->
+    <section class="tal-hero mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 position-relative">
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="tal-hero-icon"><i class="bi bi-person-vcard"></i></div>
+                    <div>
+                        <div class="tal-eyebrow">Assign Management</div>
+                        <h1 class="tal-title mb-1">Assign Supervisor</h1>
+                    </div>
+                </div>
+                <div style="float:right">
+                    <ol class="tal-steps list-unstyled d-flex flex-wrap gap-2 mb-0  position-relative" aria-label="Assignment flow">
+                        <li class="tal-step is-current"><i class="bi bi-person-vcard"></i> Assign supervisor</li>
+                        <li class="tal-step"><i class="bi bi-person-plus-fill"></i> Assign technician</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+
+    </section>
+
+    <!-- ===== Ticket list ===== -->
+    <section class="tal-card">
+        <div class="tal-card-head d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-ticket-detailed tal-card-head-icon"></i>
+                <h2 class="tal-card-title mb-0">Tickets waiting for a supervisor</h2>
+            </div>
+            <div class="tal-pending">
+                <span class="tal-pending-dot"></span>
+                <span id="pendingPill" class="tal-pending-text">@Model.TotlCount pending</span>
+            </div>
+        </div>
+
+        <div class="tal-card-body">
+            <table id="locationTable" class="table tal-table align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>Ticket &amp; Date</th>
+                        <th>Customer</th>
+                        <th>Location</th>
+                        <th>Product &amp; Problem</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ComplainList)
+                    {
+                        <tr>
+                            <td data-label="Ticket" data-order="@item.TicketCode">
+                                <span class="tal-ticket">#@item.TicketCode</span>
+                                <div class="tal-date"><i class="bi bi-calendar3"></i><span>@(item.EntryDate?.ToString("dd/MM/yyyy") ?? "")</span></div>
+                            </td>
+                            <td data-label="Customer">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="tal-avatar"><i class="bi bi-person-fill"></i></span>
+                                    <div class="min-w-0">
+                                        <div class="tal-name">@item.CustomerName</div>
+                                        <a class="tal-phone" href="tel:@item.ContactNo"><i class="bi bi-telephone"></i> @item.ContactNo</a>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Location">
+                                <div class="d-flex align-items-start gap-2">
+                                    <i class="bi bi-geo-alt-fill tal-loc-icon"></i>
+                                    <span class="tal-loc">@item.Location</span>
+                                </div>
+                            </td>
+                            <td data-label="Product">
+                                <span class="tal-pill tal-pill-product"><i class="bi bi-box-seam"></i> @item.ProductName</span>
+                                <div class="tal-problem">@item.ProblemName</div>
+                            </td>
+                            <td data-label="" class="text-end">
+                                <button type="button"
+                                        class="btn tal-btn-assign assign-btn open-assign"
+                                        data-id="@item.TicketCode"
+                                        data-customer="@item.CustomerName"
+                                        aria-label="Assign supervisor to ticket @item.TicketCode">
+                                    <i class="bi bi-person-plus-fill"></i><span>Assign</span>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- ===== Assign Supervisor modal (field IDs are used by the script below - do not rename) ===== -->
+<div class="modal fade tal-modal" id="assignModal" tabindex="-1" aria-labelledby="assignModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            @using (Html.BeginForm("SaveAssignData", "ComplainList", FormMethod.Post, new { enctype = "multipart/form-data", id = "myForm" }))
+            {
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="tal-modal-icon"><i class="bi bi-person-vcard"></i></span>
+                        <div>
+                            <h5 class="modal-title mb-0" id="assignModalTitle">Assign Supervisor</h5>
+                            <div class="tal-modal-sub">Ticket details are filled in automatically</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <!-- Section 1: ticket & customer -->
+                    <div class="tal-section">
+                        <div class="tal-section-title"><i class="bi bi-ticket-perforated"></i> Ticket &amp; customer</div>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="summary-label form-label">Ticket ID</label>
+                                @Html.TextBoxFor(m => m.AssignModel.TicketID, new { @class = "form-control", @readonly = "readonly", id = "mTicket" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="summary-label form-label">Product Name</label>
+                                @Html.TextBoxFor(m => m.AssignModel.ProductName, new { @class = "form-control", @readonly = "readonly", id = "mProduct" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="summary-label form-label">Customer Name</label>
+                                @Html.TextBoxFor(m => m.AssignModel.CustomerName, new { @class = "form-control", @readonly = "readonly", id = "mCustomer" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="summary-label form-label">Customer Contact No</label>
+                                @Html.TextBoxFor(m => m.AssignModel.CustomerContactNo, new { @class = "form-control", @readonly = "readonly", id = "mContact" })
+                            </div>
+                            <div class="col-md-8">
+                                <label class="summary-label form-label">Location</label>
+                                @Html.TextBoxFor(m => m.AssignModel.CustomerAddress, new { @class = "form-control", @readonly = "readonly", id = "mLocation" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: routing (the part the user fills in) -->
+                    <div class="tal-section tal-section-action mb-0">
+                        <div class="tal-section-title"><i class="bi bi-signpost-split"></i> Route this ticket</div>
+                        <div class="row g-2">
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="assignCompany" class="form-label">Assign Company <span class="tal-req">*</span></label>
+                                @Html.DropDownListFor(
+                                m => m.AssignModel.CompanyId,
+                                                        new SelectList(Model.CompanyList, "CompanyId", "CompanyName"),
+                                                        "Select Company",
+                                                        new { @class = "form-control" }
+                                                        )
+                            @Html.ValidationMessageFor(m => m.AssignModel.CompanyId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label for="assignZone" class="form-label">Assign Zone <span class="tal-req">*</span></label>
+                            @Html.DropDownListFor(
+                                                        m => m.AssignModel.AssignZoneId,
+                                                        new SelectList(Model.ZoneList, "ZoneId", "ZoneName"),
+                                                        "Select Zone",
+                                                        new { @class = "form-control", id = "AssingedZone" }
+                                                        )
+                            @Html.ValidationMessageFor(m => m.AssignModel.AssignZoneId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label for="assignSupervisor" class="form-label">Assign Supervisor <span class="tal-req">*</span></label>
+                            @Html.DropDownListFor(
+                                                        m => m.AssignModel.SupervisorId,
+                                                        new SelectList(Model.SuperVisorList, "SupervisorId", "SupervisorName"),
+                                                        "Select SuperVisor",
+                                                        new { @class = "form-control", id = "AssingedZonesupervisor" }
+                                                        )
+                            @Html.ValidationMessageFor(m => m.AssignModel.SupervisorId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label for="assignStatus" class="form-label">Status <span class="tal-req">*</span></label>
+                            @Html.DropDownListFor(
+                                                        m => m.AssignModel.StatusId,
+                                                        new SelectList(Model.StatusList, "StatusId", "StatusName"),
+                                                        "Select Status",
+                                                        new { @class = "form-control" }
+                                                        )
+                            @Html.ValidationMessageFor(m => m.AssignModel.StatusId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label for="finishDate" class="form-label">Finish Date <span class="tal-req">*</span></label>
+                            @Html.TextBoxFor(m => m.AssignModel.FinishDate, new { @class = "form-control", type = "date" })
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label for="remarks" class="form-label">Remarks</label>
+                            @Html.TextBoxFor(m => m.AssignModel.Remarks, new { @class = "form-control" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn tal-btn-ghost" type="button" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn tal-btn-primary" id="btnSaveAssign"><i class="bi bi-check2-circle"></i> Assign</button>
+            </div>
+                        }
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+        $(document).on('click', '.assign-btn', function () {
+
+            var id = $(this).data('id');
+
+            talShowAssignModal();
+
+            $.ajax({
+                url: '/ComplainList/GetComplainSingle',
+                type: 'GET',
+                data: { id: id },
+                success: function (res) {
+                    var data = res.complainList[0];
+                    $('#mTicket').val(data.TicketCode);
+                    $('#mProduct').val(data.ProductName);
+                    $('#mCustomer').val(data.CustomerName);
+                    $('#mContact').val(data.ContactNo);
+                    $('#mLocation').val(data.Location);
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                }
+            });
+        });
+
+        $(document).on('change', '#AssingedZone', function () {
+
+            var zoneId = $(this).val();
+
+            $.ajax({
+                url: '/ComplainList/GetZoneWiseSupervisor',
+                type: 'GET',
+                data: { zoneId: zoneId },
+                dataType: 'json',
+                success: function (res) {
+
+                    var ddl = $('#AssingedZonesupervisor');
+                    ddl.empty();
+                    ddl.append('<option value="">Select Supervisor</option>');
+
+                    $.each(res.SupervisorList, function (i, item) {
+
+                        ddl.append(
+                            '<option value="' + item.SupervisorId + '">' +
+                            item.SupervisorName +
+                            '</option>'
+                        );
+                    });
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                }
+            });
+        });
+
+        $('#btnSaveAssign').click(function () {
+            if (!talValidateRequired([
+                { sel: '#AssingedZone', msg: 'Assign Zone is required' },
+                { sel: '#AssingedZonesupervisor', msg: 'Supervisor is required' },
+                { sel: '#AssignModel_CompanyId', msg: 'Company is required' },
+                { sel: '#AssignModel_StatusId', msg: 'Status is required' },
+                { sel: '#AssignModel_FinishDate', msg: 'Finish Date is required' }
+            ])) return;
+
+            $('#myForm').submit();
+        });
+        });
+    </script>
+}

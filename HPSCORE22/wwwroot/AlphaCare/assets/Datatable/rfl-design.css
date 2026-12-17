@@ -1,0 +1,213 @@
+/* =====================================================
+   RFL E-Service - Common Design
+   Put in: wwwroot/css/rfl-design.css
+   Link once in _Layout.cshtml:
+   <link rel="stylesheet" href="~/css/rfl-design.css" asp-append-version="true" />
+   (load it AFTER Bootstrap and DataTables CSS)
+   ===================================================== */
+
+:root {
+    --brand: #0057cd;
+    --brand-hover: #0d6efd;
+    --border: #c2c6d8;
+    --header-bg: #f2f3ff;
+    --table-head: #2d3039;
+    --text: #191b24;
+    --text-muted: #424655;
+    --row-hover: #f2f3ff;
+    --disabled-bg: #ecedf9;
+}
+
+/* ===== Card ===== */
+.tablebody {
+    border: 1px solid var(--border) !important;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.TableHeader {
+    background: var(--header-bg) !important;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+}
+
+.tableheadertext {
+    color: var(--text) !important;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.tablebody .card-body {
+    padding: 24px;
+}
+
+/* ===== Table (add class "rfl-table" to any <table>) ===== */
+.rfl-table {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    margin-bottom: 0;
+}
+
+.rfl-table thead th {
+    background: var(--table-head);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    padding: 10px 16px;
+    white-space: nowrap;
+    border-bottom: 0;
+}
+
+.rfl-table tbody td {
+    font-size: 13px;
+    color: var(--text);
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.rfl-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.rfl-table tbody tr:hover td {
+    background: var(--row-hover);
+}
+
+/* Cell helpers: put these classes on <td> */
+.rfl-mono {
+    font-family: "Courier New", monospace;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.rfl-muted {
+    color: var(--text-muted) !important;
+}
+
+.rfl-nowrap {
+    white-space: nowrap;
+}
+
+/* ===== Action button (add classes "btn btn-sm rfl-action-btn") ===== */
+.rfl-action-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 6px;
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+.rfl-action-btn:hover,
+.rfl-action-btn:focus {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+    color: #fff;
+}
+
+/* ===== DataTables controls (applies to every DataTable) ===== */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_info {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    margin-bottom: 16px;
+}
+
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 6px 10px;
+    color: var(--text);
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    width: 250px;
+    margin-left: 8px;
+}
+
+.dataTables_wrapper .dataTables_length select:focus,
+.dataTables_wrapper .dataTables_filter input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand);
+    outline: 0;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    padding-top: 16px;
+}
+
+.dataTables_wrapper .pagination {
+    margin: 0;
+}
+
+.dataTables_wrapper .page-link {
+    font-size: 13px;
+    color: var(--brand);
+    border-color: var(--border);
+    padding: 6px 14px;
+}
+
+.dataTables_wrapper .page-item.active .page-link {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    font-weight: 600;
+}
+
+.dataTables_wrapper .page-item.disabled .page-link {
+    color: var(--text-muted);
+    background: var(--disabled-bg);
+}
+
+table.dataTable thead .sorting,
+table.dataTable thead .sorting_asc,
+table.dataTable thead .sorting_desc {
+    cursor: pointer;
+}
+
+/* ===== Modal (add class "rfl-modal" to the .modal element) ===== */
+.rfl-modal .modal-content {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.rfl-modal .modal-header {
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.rfl-modal .modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.rfl-modal .modal-footer {
+    border-top: 1px solid var(--border);
+}
+
+.rfl-modal .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.rfl-modal .btn-primary:hover {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+}

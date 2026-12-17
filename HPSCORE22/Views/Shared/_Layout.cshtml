@@ -1,0 +1,67 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFL E-Service</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <script src="https://code.jquery.com/jquery-4.0.0.js" integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U=" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/AlphaCare/assets/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AlphaCare/assets/css/entryfrom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AlphaCare/assets/Datatable/rfl-design.css" asp-append-version="true" />
+    <!--Newly Added Code 17.11.26 start-->
+    <link rel="stylesheet" href="~/CSWMS/assests/CSS/reportstyle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CSWMS/assests/Datatable/rfl-design.css" asp-append-version="true" />
+</head>
+<body>
+
+    <partial name="_Icons.cshtml" />
+    <div class="overlay" id="overlay"></div>
+    <div class="app">
+        <partial name="_SideBar.cshtml" />
+        <div class="main">
+            <partial name="_TopNavBar.cshtml" />
+            <main class="content">
+                @RenderBody()
+            </main>
+            <partial name="_Footer.cshtml" />
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/AlphaCare/assets/js/layout.js" asp-append-version="true"></script>
+    <script src="~/AlphaCare/assets/js/dashboard.js" asp-append-version="true"></script>
+    <script src="~/AlphaCare/assets/Datatable/rfl-table.js" asp-append-version="true"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+@*    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script> *@
+   
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- jsPDF AutoTable Plugin -->
+
+    <!--Common Alert-->
+    <partial name="~/Views/Shared/PartialView/_SweetAlert.cshtml" />
+    <!--Common CSS-->
+    <partial name="~/Views/Shared/PartialView/_CustomeCSS.cshtml" />
+    <!--Common JS-->
+    <partial name="~/Views/Shared/PartialView/_CommonJS.cshtml" />
+    <partial name="~/Views/Shared/PartialView/_ValidationPartialView.cshtml" />
+
+    <!--New Js start 8/12/26-->
+    <script src="~/AlphaCare/assets/Datatable/rfl-table.js" asp-append-version="true"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2();
+        });
+    </script>
+    
+    
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

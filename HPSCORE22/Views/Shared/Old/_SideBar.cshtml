@@ -1,0 +1,77 @@
+﻿ <!--begin::Sidebar-->
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="light" style="font-size: 0.875rem; color: #9EE7FF; background-color:#e7f3ff !important" id="sidenavbar">
+    <!--begin::Sidebar Brand-->
+    <div class="sidebar-brand">
+        <!--begin::Brand Link-->
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="brand-link">
+            @* <img src="~/assets/img/HPS.png" alt="PRG Logo" class="brand-image" /> *@
+            <span class="brand-text fw-bold">CSWMS</span>
+            <!--end::Brand Text-->
+        </a>
+        <!--end::Brand Link-->
+    </div>
+    <!--end::Sidebar Brand-->
+    <!--begin::Sidebar Wrapper-->
+    <div class="sidebar-wrapper">
+        <nav class="mt-2">
+            <!--begin::Sidebar Menu-->
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" aria-label="Main navigation" data-accordion="false" id="navigation">
+      @*        <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="nav-icon fa-solid fa-house"></i>Approval Setup Management<i class="nav-arrow bi bi-chevron-right fs-6"></i></a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item"><a asp-area="" asp-controller="ApprovalSetup" asp-action="SalesRetrunSetup" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>SR Premission</a></li>
+                        <li class="nav-item"><a asp-area="" asp-controller="ApprovalSetup" asp-action="PanelPermissionSetup" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Panel Premission</a></li>
+                        <li class="nav-item"><a asp-area="" asp-controller="ApprovalSetup" asp-action="PanelPermissionSetup" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Damage Return Premission</a></li>
+                    </ul>
+                </li> *@
+              <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="nav-icon fa-solid fa-house"></i>Assign Management<i class="nav-arrow bi bi-chevron-right fs-6"></i></a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item"><a asp-area="" asp-controller="ComplainList" asp-action="ComplainListData" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Assign Supervisor</a></li>
+                        <li class="nav-item"><a asp-area="" asp-controller="ComplainList" asp-action="TechnicianAssignList" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Assign Technicians</a></li>
+                        <li class="nav-item"><a asp-area="" asp-controller="ComplainList" asp-action="TokenTransfer" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Assign Transfer</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="nav-icon fa-solid fa-house"></i>Feedback Management<i class="nav-arrow bi bi-chevron-right fs-6"></i></a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item"><a asp-area="" asp-controller="FeedbackList" asp-action="Index" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Feedback List</a></li>
+                    </ul>
+                </li> 
+               <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="nav-icon fa-solid fa-house"></i>Report Management<i class="nav-arrow bi bi-chevron-right fs-6"></i></a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item"><a asp-area="" asp-controller="ReportManagement" asp-action="FeedbackReportAllZoneWorkingDays" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Working Day Report</a></li>
+                        <li class="nav-item"><a asp-area="" asp-controller="ReportManagement" asp-action="ComplainReport" class="nav-link"><i class="nav-icon fa-solid fa-circle-dot"></i>Complain Report For All Zone</a></li>
+                    </ul>
+                </li> 
+            </ul>
+            <!--end::Sidebar Menu-->
+        </nav>
+    </div>
+    <!--end::Sidebar Wrapper-->
+</aside>
+<!--end::Sidebar-->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dashboardMenu = document.querySelector('.nav-item.has-treeview');
+
+        if (dashboardMenu) {
+            dashboardMenu.classList.add('menu-open');
+            dashboardMenu.querySelector('.nav-link').classList.add('active');
+        }
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const currentUrl = window.location.pathname;
+        document.querySelectorAll('.nav-treeview a').forEach(link => {
+            if (link.getAttribute('href') === currentUrl) {
+                link.classList.add('active');
+                link.closest('.nav-item').classList.add('menu-open');
+                link.closest('.nav-item').querySelector('.nav-link').classList.add('active');
+            }
+        });
+    });
+</script>

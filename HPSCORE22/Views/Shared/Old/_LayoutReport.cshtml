@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CSWMS</title>
+
+    <!-- AdminLTE CSS -->
+    <link rel="preload" href="~/css/adminlte.css" as="style" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/adminlte.css" asp-append-version="true" />
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="~/css/bootstrap-icons.min.css" asp-append-version="true" />
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" asp-append-version="true" />
+
+    <!-- Custom DataTable CSS -->
+    <link rel="stylesheet" href="~/css/datatable.css" asp-append-version="true" />
+
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="~/css/sweetalert2.min.css" asp-append-version="true" />
+    <!-- Site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="~/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/select2.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/rowgroup.datatables.min.css" asp-append-version="true" />
+
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/CustomeCSS/CommonCSS.css" asp-append-version="true" />
+
+    <!--Newly Added Code 17.11.26 start-->
+    <link rel="stylesheet" href="~/CSWMS/assests/CSS/reportstyle.css" asp-append-version="true" />
+</head>
+<body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
+
+    <div class="app-wrapper">
+        <partial name="_TopNavBar.cshtml" />
+        <partial name="_SideBar.cshtml" />
+
+        <main class="app-main">
+            <div class="app-content">
+                @RenderBody()
+            </div>
+        </main>
+
+        <partial name="_Footer.cshtml" />
+    </div>
+    <style>
+        .app-sidebar {
+            min-width: 239px !important;
+        }
+    </style>
+
+    <!-- ================= Scripts (all local files, loaded ONCE) ================= -->
+    <script src="~/js/jquery-3.7.1.min.js" asp-append-version="true"></script>
+    <script src="~/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="~/js/adminlte.js" asp-append-version="true"></script>
+    <script src="~/js/sweetalert2.min.js" asp-append-version="true"></script>
+    <script src="~/js/select2.min.js" asp-append-version="true"></script>
+    <script src="~/js/xlsx.full.min.js" asp-append-version="true"></script>
+    <script src="~/js/jquery.datatables.min.js" asp-append-version="true"></script>
+    <script src="~/js/datatables.bootstrap5.min.js" asp-append-version="true"></script>
+    <script src="~/js/datatables.buttons.min.js" asp-append-version="true"></script>
+    <script src="~/js/buttons.bootstrap5.min.js" asp-append-version="true"></script>
+    <script src="~/js/jszip.min.js" asp-append-version="true"></script>
+    <script src="~/js/pdfmake.min.js" asp-append-version="true"></script>
+    <script src="~/js/vfs_fonts.js" asp-append-version="true"></script>
+    <script src="~/js/buttons.html5.min.js" asp-append-version="true"></script>
+    <script src="~/js/buttons.print.min.js" asp-append-version="true"></script>
+    <script src="~/js/datatables.rowgroup.min.js" asp-append-version="true"></script>
+    <script src="~/js/jspdf.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/jspdf.plugin.autotable.min.js" asp-append-version="true"></script>
+
+    @*
+        FIXED: the CDN copies of jsPDF and jsPDF-AutoTable were removed (the local files above are the same libraries,
+        and loading them twice can break autoTable). html2pdf and html2canvas are kept but marked "async":
+        a plain CDN <script> blocks the page and delays DataTables until it finishes (very slow on a bad
+        connection / VPN). With async they download in the background and are ready by the time a button is clicked.
+    *@
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- FIXED: this was above jQuery, so "$" did not exist yet. It must come AFTER jQuery. -->
+    <script>
+        $(function () {
+            $(".navbar-nav").on("click", function () {
+                var nav = document.getElementById("sidenavbar");
+                if (!nav) return;
+                var wide = $("#sidenavbar").css("min-width") == "239px";
+                nav.style.setProperty("min-width", wide ? "134px" : "239px", "important");
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+    <!--Newly Added Code 9.6.26 start-->
+    <!--Common Alert-->
+    <partial name="~/Views/Shared/PartialView/_CustomerJS.cshtml" />
+    <partial name="~/Views/Shared/PartialView/_SweetAlert.cshtml" />
+    <!--Common CSS-->
+    <partial name="~/Views/Shared/PartialView/_CommonCSSTable.cshtml" />
+
+
+    <!--Newly Added Code 17.11.26 start-->
+    <!--Common Methods Partial View-->
+@*     <partial name="~/Views/Shared/PartialView/CommonJS/_CommonJS.cshtml" /> *@
+
+
+    @*  <!--JS Link-->
+    <script src="~/CSWMS/assests/JS/DataTable.js" asp-append-version="true"></script> *@
+
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!--
+    Shared design + behaviour for the three "assign" workflow pages:
+    Assign Supervisor (ComplainListData), Assign Technician (TechnicianAssignList),
+    Zone/Technician Transfer (TokenTransfer).
+
+    Include this ONE partial at the bottom of each page - it carries the CSS
+    (".tal-*" classes) and the generic JS (DataTable init + small shared helpers).
+    Each page still keeps its own small @@section Scripts block for the bits
+    that are genuinely different per page (which AJAX endpoint populates the
+    modal, which fields are locked, what the save button validates) - those
+    differ by real controller contract and must not be merged blindly.
+
+    Requirements this partial assumes of the page that includes it:
+      - a table with id="locationTable" (any number of columns; the last
+        column is treated as the non-sortable "Action" column)
+      - a modal with id="assignModal" (Bootstrap 5)
+-->
+<style>
+    /* ===== Assign pages - shared design system (scoped to .tal-page / .tal-modal) ===== */
+    .tal-page, .tal-modal {
+        --tal-primary: #2563eb;
+        --tal-primary-2: #4f46e5;
+        --tal-primary-soft: #eef2ff;
+        --tal-ink: #0f172a;
+        --tal-muted: #64748b;
+        --tal-line: #e5e9f2;
+        --tal-bg: #f5f7fb;
+        --tal-green: #10b981;
+        --tal-amber: #f59e0b;
+        --tal-radius: 16px;
+        font-family: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
+        color: var(--tal-ink);
+    }
+
+    .tal-page { background: var(--tal-bg); }
+
+    /* ---- Hero ---- */
+    .tal-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--tal-radius);
+        padding: 20px 26px;
+        color: #fff;
+        background: linear-gradient(120deg, #1e3a8a 0%, var(--tal-primary) 55%, var(--tal-primary-2) 100%);
+        box-shadow: 0 14px 34px -14px rgba(37, 99, 235, .55);
+    }
+
+        .tal-hero::before, .tal-hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .tal-hero::before { width: 260px; height: 260px; right: -70px; top: -120px; }
+        .tal-hero::after { width: 160px; height: 160px; right: 160px; bottom: -110px; }
+
+    .tal-hero-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        background: rgba(255, 255, 255, .16);
+        border: 1px solid rgba(255, 255, 255, .25);
+        flex: none;
+    }
+
+    .tal-eyebrow {
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        opacity: .8;
+    }
+
+    .tal-title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -.01em;
+        color: #fff;
+    }
+
+    .tal-subtitle {
+        font-size: 13px;
+        opacity: .85;
+    }
+
+    .tal-pending {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--tal-ink);
+        font-weight: 600;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, .15);
+    }
+
+    .tal-pending-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--tal-amber);
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, .2);
+        animation: tal-pulse 1.8s ease-in-out infinite;
+    }
+
+    @@keyframes tal-pulse {
+        0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
+        50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, .05); }
+    }
+
+    .tal-steps { counter-reset: none; }
+
+    .tal-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .18);
+    }
+
+        .tal-step.is-done i { color: #86efac; }
+
+        .tal-step.is-current {
+            background: #fff;
+            color: var(--tal-primary);
+            font-weight: 600;
+        }
+
+    /* ---- Card ---- */
+    .tal-card {
+        background: #fff;
+        border: 1px solid var(--tal-line);
+        border-radius: var(--tal-radius);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+        overflow: hidden;
+    }
+
+    .tal-card-head {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--tal-line);
+        background: linear-gradient(#fff, #fbfcff);
+    }
+
+    .tal-card-head-icon {
+        color: var(--tal-primary);
+        font-size: 18px;
+    }
+
+    .tal-card-title {
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .tal-hint {
+        font-size: 12.5px;
+        color: var(--tal-muted);
+    }
+
+    .tal-card-body { padding: 16px 20px 18px; }
+
+    /* ---- DataTables controls ---- */
+    .tal-page .dataTables_wrapper .row:first-child { margin-bottom: 14px; }
+
+    .tal-page .dataTables_length label,
+    .tal-page .dataTables_filter label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--tal-muted);
+        font-weight: 500;
+    }
+
+    .tal-page .dataTables_length select {
+        border-radius: 10px;
+        border: 1px solid var(--tal-line);
+        padding: 6px 30px 6px 12px;
+        height: 38px !important;
+        background-color: #fff;
+    }
+
+    .tal-page .dataTables_filter input {
+        width: 280px !important;
+        max-width: 100%;
+        height: 40px !important;
+        border-radius: 999px !important;
+        border: 1px solid var(--tal-line) !important;
+        background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E") no-repeat 14px center !important;
+        padding: 8px 16px 8px 38px !important;
+        margin-left: 0 !important;
+        transition: border-color .15s, box-shadow .15s, background-color .15s;
+    }
+
+        .tal-page .dataTables_filter input:focus {
+            background-color: #fff !important;
+            border-color: var(--tal-primary) !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, .12) !important;
+            outline: 0;
+        }
+
+    .tal-page .dataTables_info {
+        font-size: 13px;
+        color: var(--tal-muted);
+        padding-top: 14px !important;
+    }
+
+    .tal-page .dataTables_paginate { padding-top: 10px !important; }
+
+        .tal-page .dataTables_paginate .pagination { gap: 4px; }
+
+        .tal-page .dataTables_paginate .page-link {
+            border: 1px solid var(--tal-line);
+            border-radius: 10px !important;
+            color: var(--tal-ink);
+            font-size: 13px;
+            font-weight: 500;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .tal-page .dataTables_paginate .page-item.active .page-link {
+            background: linear-gradient(135deg, var(--tal-primary), var(--tal-primary-2));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, .3);
+        }
+
+        .tal-page .dataTables_paginate .page-item.disabled .page-link {
+            color: #cbd5e1;
+            background: #fff;
+        }
+
+    .tal-page .dataTables_processing {
+        background: rgba(255,255,255,.9);
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        border: 1px solid var(--tal-line);
+        box-shadow: 0 4px 16px rgba(15,23,42,.08);
+    }
+
+    /* ---- Table ---- */
+    .tal-table {
+        border-collapse: separate !important;
+        border-spacing: 0 8px !important;
+        margin-top: -8px !important;
+    }
+
+        .tal-table thead th {
+            background: transparent;
+            border: 0 !important;
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--tal-muted);
+            padding: 6px 16px !important;
+            white-space: nowrap;
+        }
+
+        .tal-table tbody tr { transition: transform .15s ease, box-shadow .15s ease; }
+
+        .tal-table tbody td {
+            background: #fff;
+            border-top: 1px solid var(--tal-line) !important;
+            border-bottom: 1px solid var(--tal-line) !important;
+            padding: 14px 16px !important;
+            vertical-align: middle;
+            font-size: 13.5px;
+        }
+
+            .tal-table tbody td:first-child {
+                border-left: 1px solid var(--tal-line) !important;
+                border-radius: 12px 0 0 12px;
+                box-shadow: inset 4px 0 0 var(--tal-amber);
+            }
+
+            .tal-table tbody td:last-child {
+                border-right: 1px solid var(--tal-line) !important;
+                border-radius: 0 12px 12px 0;
+            }
+
+        .tal-table tbody tr:hover td { background: #f8faff; border-color: #c7d7fe !important; }
+        .tal-table tbody tr:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgba(37, 99, 235, .35); }
+
+        .tal-table tbody td.dataTables_empty {
+            border-radius: 12px !important;
+            border: 1px dashed #cbd5e1 !important;
+            box-shadow: none !important;
+            padding: 36px 16px !important;
+            color: var(--tal-muted);
+            text-align: center;
+        }
+
+    .tal-ticket {
+        display: inline-block;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tal-primary);
+        background: var(--tal-primary-soft);
+        border: 1px solid #dbe4ff;
+        padding: 3px 9px;
+        border-radius: 8px;
+    }
+
+    .tal-date {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--tal-muted);
+    }
+
+    .tal-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex: none;
+        background: linear-gradient(135deg, #e0e7ff, #dbeafe);
+        color: var(--tal-primary-2);
+    }
+
+    .min-w-0 { min-width: 0; }
+
+    .tal-name {
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .tal-phone {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12.5px;
+        color: var(--tal-muted);
+        text-decoration: none;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+        .tal-phone:hover { color: var(--tal-primary); }
+
+    .tal-loc-icon {
+        color: #ef4444;
+        margin-top: 2px;
+    }
+
+    .tal-loc {
+        color: #334155;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .tal-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        max-width: 100%;
+    }
+
+    .tal-pill-product {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    .tal-pill-sup {
+        background: #f5f3ff;
+        color: #6d28d9;
+        border: 1px solid #ddd6fe;
+    }
+
+    .tal-pill-zone {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+
+    .tal-problem, .tal-zone, .tal-sup {
+        margin-top: 6px;
+        font-size: 12.5px;
+        color: var(--tal-muted);
+    }
+
+    .tal-zone, .tal-sup { display: flex; align-items: center; gap: 5px; }
+
+    /* ---- Buttons ---- */
+    .tal-btn-assign, .tal-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        border-radius: 10px;
+        color: #fff !important;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 8px 14px;
+        background: linear-gradient(135deg, var(--tal-primary), var(--tal-primary-2));
+        box-shadow: 0 6px 14px -6px rgba(79, 70, 229, .6);
+        transition: transform .15s, box-shadow .15s, filter .15s;
+        white-space: nowrap;
+    }
+
+        .tal-btn-assign:hover, .tal-btn-primary:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+            box-shadow: 0 10px 18px -8px rgba(79, 70, 229, .7);
+        }
+
+        .tal-btn-assign:focus-visible, .tal-btn-primary:focus-visible, .tal-btn-ghost:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, .35);
+            outline-offset: 2px;
+        }
+
+    .tal-btn-primary { padding: 9px 20px; font-size: 13.5px; }
+
+    .tal-btn-ghost {
+        border: 1px solid var(--tal-line);
+        background: #fff;
+        color: var(--tal-ink);
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 9px 16px;
+    }
+
+        .tal-btn-ghost:hover { background: #f1f5f9; }
+
+    /* ---- Modal (tightened padding + guaranteed scroll so the footer is always reachable) ---- */
+    .tal-modal .modal-dialog { display: flex; align-items: center; min-height: calc(100% - 2rem); }
+
+    .tal-modal .modal-content {
+        border: 0;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 30px 60px -20px rgba(15, 23, 42, .45);
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tal-modal .modal-header {
+        border: 0;
+        padding: 14px 20px;
+        color: #fff;
+        background: linear-gradient(120deg, #1e3a8a, var(--tal-primary) 60%, var(--tal-primary-2));
+        justify-content: space-between;
+        flex: none;
+    }
+
+    .tal-modal .modal-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .tal-modal-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        background: rgba(255, 255, 255, .16);
+        border: 1px solid rgba(255, 255, 255, .25);
+    }
+
+    .tal-modal-sub {
+        font-size: 12px;
+        opacity: .85;
+    }
+
+    .tal-modal .modal-body {
+        padding: 16px 20px;
+        background: var(--tal-bg);
+        overflow-y: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .tal-modal .modal-footer {
+        border-top: 1px solid var(--tal-line);
+        padding: 12px 20px;
+        background: #fff;
+        gap: 8px;
+        flex: none;
+    }
+
+    .tal-section {
+        background: #fff;
+        border: 1px solid var(--tal-line);
+        border-radius: 14px;
+        padding: 12px 16px 14px;
+        margin-bottom: 10px;
+    }
+
+    .tal-section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--tal-muted);
+        margin-bottom: 10px;
+    }
+
+        .tal-section-title i { color: var(--tal-primary); font-size: 14px; }
+
+    .tal-section-note {
+        margin-left: auto;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #94a3b8;
+    }
+
+    .tal-section-action {
+        border-color: #c7d2fe;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, .08);
+    }
+
+        .tal-section-action .tal-section-title { color: var(--tal-primary-2); }
+
+    .tal-modal .assignlable, .tal-modal .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 5px;
+    }
+
+    .tal-req { color: #ef4444; margin-left: 2px; }
+
+    .tal-modal .form-control, .tal-modal .form-select {
+        height: 40px !important;
+        border-radius: 10px;
+        border: 1px solid #d8dee9;
+        background-color: #fff;
+        font-size: 13px;
+        box-shadow: none;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    .tal-modal select.form-control {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 34px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 12px 10px;
+    }
+
+    .tal-modal .form-control:focus, .tal-modal .form-select:focus {
+        border-color: var(--tal-primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+        background-color: #fff;
+    }
+
+    .tal-modal .form-control[readonly] {
+        background-color: #f8fafc;
+        border-style: dashed;
+        color: var(--tal-ink);
+        font-weight: 600;
+    }
+
+    .tal-section-locked { background: #fbfcfe; }
+
+    .tal-modal .form-control:disabled, .tal-modal select:disabled {
+        background-color: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+        opacity: 1;
+        cursor: not-allowed;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z'/%3E%3C/svg%3E");
+        background-size: 14px 14px;
+    }
+
+    .tal-modal .text-danger { font-size: 11.5px; }
+
+    /* ---- Responsive: rows become cards on tablets and phones ---- */
+    @@media (max-width: 991.98px) {
+        .tal-hero { padding: 18px; }
+        .tal-title { font-size: 19px; }
+        .tal-card-body { padding: 12px; }
+        .tal-page .dataTables_filter input { width: 100% !important; }
+        .tal-page .dataTables_filter label { width: 100%; }
+
+        .tal-table thead { display: none; }
+
+        .tal-table, .tal-table tbody, .tal-table tr, .tal-table td {
+            display: block;
+            box-sizing: border-box;
+        }
+
+        .tal-table, .tal-table tbody { width: 100% !important; }
+        .tal-table tr, .tal-table td { width: auto !important; }
+
+        .tal-table {
+            border-spacing: 0 !important;
+            margin-top: 0 !important;
+        }
+
+            .tal-table tbody tr {
+                margin-bottom: 12px;
+                border: 1px solid var(--tal-line);
+                border-left: 4px solid var(--tal-amber);
+                border-radius: 14px;
+                background: #fff;
+                overflow: hidden;
+            }
+
+            .tal-table tbody td,
+            .tal-table tbody td:first-child,
+            .tal-table tbody td:last-child {
+                border: 0 !important;
+                border-bottom: 1px solid #f1f5f9 !important;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 10px 14px !important;
+                text-align: left !important;
+            }
+
+                .tal-table tbody td[data-label]:not([data-label=""])::before {
+                    content: attr(data-label);
+                    display: block;
+                    font-size: 10.5px;
+                    font-weight: 700;
+                    letter-spacing: .06em;
+                    text-transform: uppercase;
+                    color: #94a3b8;
+                    margin-bottom: 4px;
+                }
+
+                .tal-table tbody td:last-child { border-bottom: 0 !important; }
+
+        .tal-btn-assign { width: 100%; justify-content: center; padding: 10px 14px; }
+        .tal-section-note { display: none; }
+        .tal-modal .modal-content { max-height: 94vh; }
+    }
+
+    .fa-user-plus {
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .fa-user-plus:hover {
+            color: #0d6efd;
+            transform: scale(1.2);
+        }
+</style>
+
+<script>
+    // Uses the DOM's own DOMContentLoaded instead of $(document).ready(...) on
+    // purpose: this partial is included on pages that load jQuery/Bootstrap/
+    // DataTables in different ways (some layouts preload them, some pages load
+    // them with "defer" for speed). addEventListener needs no library at all
+    // and always fires after every deferred script has finished, so this one
+    // block is safe to drop into any of them without worrying about order.
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!$('#locationTable').length || $.fn.DataTable.isDataTable('#locationTable')) return;
+
+        $('#locationTable').DataTable({
+            pageLength: 5,
+            lengthMenu: [5, 10, 25, 50],
+            ordering: true,
+            searching: true,
+            paging: true,
+            info: true,
+            autoWidth: false,
+            deferRender: true, // only build/paint the rows for the page being shown, not every row up front
+            processing: true,  // shows a short "Loading..." overlay while the table (re)draws
+
+            language: {
+                processing: "Loading...",
+                search: "🔍 Search:",
+                lengthMenu: "Show _MENU_ entries",
+                zeroRecords: "No matching tickets found",
+                info: "Showing _START_ to _END_ of _TOTAL_ tickets",
+                infoEmpty: "No data available"
+            },
+
+            // "-1" = last column, whatever the total column count is on this particular
+            // page (Assign Supervisor / Assign Technician / Transfer each have a
+            // different number of columns) - so this one block works on all three.
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    });
+
+    function confirmDelete() {
+        return confirm("⚠️ Are you sure you want to delete?");
+    }
+
+    // Shared helper used by each page's own save-button handler.
+    // fields: [{ sel: '#AssingedZone', msg: 'Assign Zone is required' }, ...]
+    // Returns true if everything required is filled in; shows one alert and
+    // returns false otherwise (matching the original behaviour on every page).
+    function talValidateRequired(fields) {
+        var errors = [];
+        $('.text-danger').text('');
+        fields.forEach(function (f) {
+            if ($(f.sel).val() == '') errors.push(f.msg);
+        });
+        if (errors.length > 0) {
+            alert(errors.join('\n'));
+            return false;
+        }
+        return true;
+    }
+
+    function talShowAssignModal() {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('assignModal')).show();
+    }
+</script>

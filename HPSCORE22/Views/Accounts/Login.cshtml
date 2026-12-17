@@ -1,0 +1,769 @@
+﻿@{
+    Layout = "_Loginlayout";
+    ViewData["Title"] = "Login";
+}
+<!-- jQuery must load first -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+
+<style>
+/* ===================================================================
+   Login page (Home/Login1) - redesign
+   Namespaced with "loginx-" so nothing here collides with the
+   shared ~/css/login.css (still loaded by _Loginlayout for the
+   Accounts/Login page) or with plain Bootstrap classes like .card.
+
+   Layout: one-sided form card floating over a full-bleed animated
+   background. The background shows the service workflow as a
+   vertical, step-by-step diagram that lights up one step at a time,
+   in order, on a loop ("serialize-wise").
+   =================================================================== */
+
+:root {
+    --loginx-primary: #4f46e5;
+    --loginx-primary-2: #7c3aed;
+    --loginx-ink: #1f2430;
+    --loginx-muted: #6b7280;
+    --loginx-border: #e5e7eb;
+    --loginx-danger: #e11d48;
+}
+
+html, body {
+    height: 100%;
+}
+
+/* ---------- Shell / full-bleed active background ---------- */
+.loginx-shell {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 24px 6vw;
+    overflow: hidden;
+    background: linear-gradient(120deg, #4338ca, #6d28d9, #4f46e5, #7c3aed);
+    background-size: 300% 300%;
+    animation: loginx-gradient-move 16s ease-in-out infinite;
+}
+
+@@keyframes loginx-gradient-move {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.loginx-blob {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .10);
+    filter: blur(2px);
+    pointer-events: none;
+}
+
+.loginx-blob-1 {
+    width: 420px;
+    height: 420px;
+    top: -140px;
+    left: -120px;
+    animation: loginx-drift-1 18s ease-in-out infinite;
+}
+
+.loginx-blob-2 {
+    width: 300px;
+    height: 300px;
+    bottom: -100px;
+    left: 10%;
+    background: rgba(255, 255, 255, .08);
+    animation: loginx-drift-2 22s ease-in-out infinite;
+}
+
+.loginx-blob-3 {
+    width: 260px;
+    height: 260px;
+    top: 20%;
+    right: 8%;
+    background: rgba(255, 255, 255, .07);
+    animation: loginx-drift-3 20s ease-in-out infinite;
+}
+
+@@keyframes loginx-drift-1 {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    50% {
+        transform: translate(60px, 40px) scale(1.08);
+    }
+}
+
+@@keyframes loginx-drift-2 {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    50% {
+        transform: translate(-40px, -50px) scale(1.1);
+    }
+}
+
+@@keyframes loginx-drift-3 {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(-50px, 30px);
+    }
+}
+
+/* ---------- Background content: brand + step-by-step diagram ---------- */
+.loginx-bg-content {
+    position: relative;
+    z-index: 1;
+    color: #fff;
+    max-width: 480px;
+    margin-right: auto;
+    padding-left: 2vw;
+}
+
+.loginx-bg-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: .3px;
+    margin-bottom: 26px;
+}
+
+.loginx-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex: none;
+}
+
+.loginx-bg-content h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 12px;
+}
+
+.loginx-bg-content > p {
+    color: rgba(255, 255, 255, .85);
+    font-size: .95rem;
+    margin-bottom: 30px;
+    max-width: 380px;
+}
+
+/* Step-by-step workflow diagram - steps light up one at a time, in
+   order, then loop. Driven by the "is-active" class, toggled in
+   sequence by login1-redesign.js; the CSS below also carries a
+   pure-CSS animation fallback (animation-delay per step) so the
+   diagram still animates even if JS is blocked. */
+.loginx-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.loginx-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+}
+
+.loginx-step-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: rgba(255, 255, 255, .75);
+    font-size: 1.05rem;
+    transition: background .4s ease, border-color .4s ease, color .4s ease, box-shadow .4s ease, transform .4s ease;
+}
+
+.loginx-step-text {
+    padding: 14px 0;
+}
+
+    .loginx-step-text .loginx-step-label {
+        font-weight: 700;
+        font-size: .92rem;
+        color: rgba(255, 255, 255, .78);
+        transition: color .4s ease;
+    }
+
+    .loginx-step-text .loginx-step-sub {
+        font-size: .8rem;
+        color: rgba(255, 255, 255, .55);
+    }
+
+.loginx-step-line {
+    width: 2px;
+    margin-left: 19px;
+    height: 30px;
+    background: rgba(255, 255, 255, .22);
+    position: relative;
+    overflow: hidden;
+}
+
+    .loginx-step-line::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 0%;
+        background: #fff;
+    }
+
+/* ---------------------------------------------------------------
+   Step-by-step activation - runs entirely in CSS (no JS needed).
+   One shared keyframe per element type, reused on every step/line
+   with a different animation-delay so they all share one
+   8s loop but light up one after another: step 1, then step 2,
+   then step 3, then step 4, then back to step 1 - "serialize-wise".
+   Targeted by the data-step / data-line attributes in the markup,
+   so this keeps working even if the page's own JS file 404s.
+   --------------------------------------------------------------- */
+@@keyframes loginx-dot-pulse {
+    0%, 18% {
+        background: #fff;
+        border-color: #fff;
+        color: var(--loginx-primary);
+        box-shadow: 0 0 0 6px rgba(255, 255, 255, .16);
+        transform: scale(1.06);
+    }
+
+    25%, 100% {
+        background: rgba(255, 255, 255, .12);
+        border-color: rgba(255, 255, 255, .28);
+        color: rgba(255, 255, 255, .75);
+        box-shadow: none;
+        transform: scale(1);
+    }
+}
+
+@@keyframes loginx-label-pulse {
+    0%, 18% {
+        color: #fff;
+    }
+
+    25%, 100% {
+        color: rgba(255, 255, 255, .78);
+    }
+}
+
+@@keyframes loginx-line-fill {
+    0%, 18% {
+        height: 100%;
+    }
+
+    25%, 100% {
+        height: 0%;
+    }
+}
+
+.loginx-step-dot,
+.loginx-step-label {
+    animation-duration: 8s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+.loginx-step-dot {
+    animation-name: loginx-dot-pulse;
+}
+
+.loginx-step-label {
+    animation-name: loginx-label-pulse;
+}
+
+.loginx-step-line::after {
+    animation: loginx-line-fill 8s ease-in-out infinite;
+}
+
+/* step 1 / line (none before it): delay 0s */
+.loginx-step[data-step="2"] .loginx-step-dot,
+.loginx-step[data-step="2"] .loginx-step-label,
+.loginx-step-line[data-line="1"]::after {
+    animation-delay: 2s;
+}
+
+.loginx-step[data-step="3"] .loginx-step-dot,
+.loginx-step[data-step="3"] .loginx-step-label,
+.loginx-step-line[data-line="2"]::after {
+    animation-delay: 4s;
+}
+
+.loginx-step[data-step="4"] .loginx-step-dot,
+.loginx-step[data-step="4"] .loginx-step-label,
+.loginx-step-line[data-line="3"]::after {
+    animation-delay: 6s;
+}
+
+/* ---------- One-sided form card ---------- */
+.loginx-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, .97);
+    backdrop-filter: blur(6px);
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 25px 60px rgba(17, 12, 46, .35);
+}
+
+.loginx-form-head {
+    margin-bottom: 26px;
+}
+
+    .loginx-form-head h2 {
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: var(--loginx-ink);
+        margin-bottom: 6px;
+    }
+
+    .loginx-form-head p {
+        color: var(--loginx-muted);
+        font-size: .9rem;
+        margin-bottom: 0;
+    }
+
+.loginx-field {
+    margin-bottom: 18px;
+}
+
+    .loginx-field label {
+        display: block;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--loginx-ink);
+        margin-bottom: 6px;
+    }
+
+.loginx-input-group {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+}
+
+.loginx-input-icon {
+    position: absolute;
+    left: 14px;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    color: var(--loginx-muted);
+    pointer-events: none;
+    font-size: .95rem;
+}
+
+.loginx-input-group .form-control {
+    padding: .65rem .9rem .65rem 2.4rem;
+    border-radius: 10px;
+    border: 1px solid var(--loginx-border);
+    font-size: .92rem;
+    background: #fafafc;
+}
+
+    .loginx-input-group .form-control:focus {
+        border-color: var(--loginx-primary);
+        background: #fff;
+        box-shadow: 0 0 0 .18rem rgba(79, 70, 229, .14);
+    }
+
+.loginx-input-group.has-toggle .form-control {
+    padding-right: 2.6rem;
+}
+
+.loginx-eye-toggle {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--loginx-muted);
+    cursor: pointer;
+}
+
+    .loginx-eye-toggle:hover {
+        color: var(--loginx-ink);
+    }
+
+.loginx-field.is-invalid .form-control {
+    border-color: var(--loginx-danger);
+}
+
+.loginx-error-msg {
+    display: none;
+    color: var(--loginx-danger);
+    font-size: .78rem;
+    margin-top: 5px;
+}
+
+.loginx-field.is-invalid .loginx-error-msg {
+    display: block;
+}
+
+.loginx-row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.loginx-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .85rem;
+    color: var(--loginx-ink);
+}
+
+    .loginx-check input {
+        width: 1rem;
+        height: 1rem;
+        cursor: pointer;
+    }
+
+.loginx-link {
+    font-size: .85rem;
+    color: var(--loginx-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+    .loginx-link:hover {
+        color: var(--loginx-primary-2);
+        text-decoration: underline;
+    }
+
+.loginx-btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: .72rem 1rem;
+    font-weight: 700;
+    font-size: .95rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--loginx-primary), var(--loginx-primary-2));
+    box-shadow: 0 10px 22px rgba(79, 70, 229, .28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+
+    .loginx-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 26px rgba(79, 70, 229, .34);
+    }
+
+    .loginx-btn:active {
+        transform: translateY(0);
+    }
+
+    .loginx-btn[disabled] {
+        opacity: .75;
+        cursor: progress;
+    }
+
+.loginx-spinner {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, .5);
+    border-top-color: #fff;
+    display: none;
+    animation: loginx-spin .6s linear infinite;
+}
+
+@@keyframes loginx-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loginx-foot-link {
+    text-align: center;
+    margin-top: 18px;
+    font-size: .85rem;
+    color: var(--loginx-muted);
+}
+
+    .loginx-foot-link a {
+        color: var(--loginx-primary);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .loginx-foot-link a:hover {
+        text-decoration: underline;
+    }
+
+/* ---------- Responsive ---------- */
+/* Shrink the side step panel before hiding it outright, so it still
+   shows on an ordinary laptop screen / a zoomed-in browser window -
+   it only disappears once there truly isn't room next to the card. */
+@@media (max-width: 1180px) {
+    .loginx-bg-content {
+        max-width: 360px;
+    }
+
+    .loginx-bg-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .loginx-step-text {
+        padding: 8px 0;
+    }
+
+    .loginx-step-sub {
+        display: none;
+    }
+}
+
+@@media (max-width: 860px) {
+    .loginx-shell {
+        justify-content: center;
+        padding: 24px 20px;
+    }
+
+    .loginx-bg-content {
+        display: none;
+    }
+}
+
+@@media (max-width: 420px) {
+    .loginx-card {
+        border-radius: 16px;
+        padding: 30px 22px;
+    }
+}
+
+/* Respect reduced-motion preference: keep the design, drop the motion */
+@@media (prefers-reduced-motion: reduce) {
+    .loginx-shell, .loginx-blob-1, .loginx-blob-2, .loginx-blob-3, .loginx-spinner {
+        animation: none !important;
+    }
+}
+
+</style>
+
+<div class="loginx-shell">
+
+    <!-- Active background: drifting blobs + animated gradient + the
+         service workflow shown step by step, in order, on a loop. -->
+    <span class="loginx-blob loginx-blob-1"></span>
+    <span class="loginx-blob loginx-blob-2"></span>
+    <span class="loginx-blob loginx-blob-3"></span>
+
+    <div class="loginx-bg-content">
+        <div class="loginx-bg-brand">
+            <span class="loginx-brand-mark"><i class="bi bi-shield-check"></i></span>
+            <span>RFL E-Service</span>
+        </div>
+
+        <h1>Welcome back.<br />Sign in to continue.</h1>
+        <p>Here is how a service request moves through the system once you're in.</p>
+
+        <div class="loginx-steps" id="loginxSteps">
+            <div class="loginx-step" data-step="1">
+                <span class="loginx-step-dot"><i class="bi bi-ticket-perforated"></i></span>
+                <span class="loginx-step-text">
+                    <span class="loginx-step-label d-block">Ticket Created</span>
+                    <span class="loginx-step-sub">Customer complaint logged</span>
+                </span>
+            </div>
+            <div class="loginx-step-line" data-line="1"></div>
+
+            <div class="loginx-step" data-step="2">
+                <span class="loginx-step-dot"><i class="bi bi-person-badge"></i></span>
+                <span class="loginx-step-text">
+                    <span class="loginx-step-label d-block">Supervisor Assigned</span>
+                    <span class="loginx-step-sub">Routed by zone</span>
+                </span>
+            </div>
+            <div class="loginx-step-line" data-line="2"></div>
+
+            <div class="loginx-step" data-step="3">
+                <span class="loginx-step-dot"><i class="bi bi-tools"></i></span>
+                <span class="loginx-step-text">
+                    <span class="loginx-step-label d-block">Technician Assigned</span>
+                    <span class="loginx-step-sub">Visit scheduled</span>
+                </span>
+            </div>
+            <div class="loginx-step-line" data-line="3"></div>
+
+            <div class="loginx-step" data-step="4">
+                <span class="loginx-step-dot"><i class="bi bi-check-circle"></i></span>
+                <span class="loginx-step-text">
+                    <span class="loginx-step-label d-block">Service Completed</span>
+                    <span class="loginx-step-sub">Ticket closed</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- One-sided login card -->
+    <div class="loginx-card">
+        <div class="loginx-form-head">
+            <h2>Login</h2>
+            <p>Enter your credentials to access your account.</p>
+        </div>
+
+        <form method="post"
+              asp-controller="Accounts"
+              asp-action="Login">
+
+            @Html.AntiForgeryToken()
+
+            @if (TempData["LoginError"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["LoginError"]
+                </div>
+            }
+
+            <div class="mb-3">
+                <input type="text"
+                       id="loginxUsername"
+                       name="Username"
+                       class="form-control"
+                       placeholder="Username" />
+            </div>
+
+            <div class="mb-3">
+                <input type="password"
+                       id="loginxPassword"
+                       name="Password"
+                       class="form-control"
+                       placeholder="Password" />
+            </div>
+
+            <div class="mb-3">
+                <input type="checkbox"
+                       name="StayLoggedIn"
+                       value="true" />
+
+                <label>Stay Logged In</label>
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Log In
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+/* ===================================================================
+   Login page (Home/Login1) - redesign behaviour
+   Loaded from @@section Scripts, i.e. AFTER _Loginlayout's jQuery /
+   Bootstrap <script> tags, so plain $(...) is safe to use directly
+   here - no DOMContentLoaded wrapper needed on this layout.
+   Pure front-end enhancement: no field is renamed, no request is
+   added, nothing here changes what the form posts.
+   =================================================================== */
+$(function () {
+
+    // ---- Password show/hide ---------------------------------------
+    function wirePasswordToggle($pwd, $checkbox, $iconBtn) {
+        function apply(show) {
+            $pwd.attr('type', show ? 'text' : 'password');
+            if ($iconBtn && $iconBtn.length) {
+                $iconBtn.find('i')
+                    .toggleClass('bi-eye', !show)
+                    .toggleClass('bi-eye-slash', show);
+            }
+        }
+
+        $checkbox.on('change', function () {
+            apply($(this).is(':checked'));
+        });
+
+        if ($iconBtn && $iconBtn.length) {
+            $iconBtn.on('click', function () {
+                var show = $pwd.attr('type') === 'password';
+                $checkbox.prop('checked', show);
+                apply(show);
+            });
+        }
+    }
+
+    wirePasswordToggle($('#loginxPassword'), $('#loginxShowPassword'), $('#loginxEyeToggle'));
+
+    // ---- Lightweight required-field feedback -----------------------
+    function validateField($input) {
+        var $field = $input.closest('.loginx-field');
+        var ok = $input.val() && $input.val().trim().length > 0;
+        $field.toggleClass('is-invalid', !ok);
+        return ok;
+    }
+
+    $('#loginxUsername, #loginxPassword').on('blur input', function () {
+        validateField($(this));
+    });
+
+    // ---- Submit button loading state --------------------------------
+    $('#loginxForm').on('submit', function () {
+        var okUser = validateField($('#loginxUsername'));
+        var okPass = validateField($('#loginxPassword'));
+        if (!okUser || !okPass) {
+            return false;
+        }
+
+        var $btn = $('#loginxSubmitBtn');
+        $btn.prop('disabled', true);
+        $btn.find('.loginx-spinner').show();
+        $btn.find('.loginx-btn-text').text('Signing in...');
+        // Form submission proceeds as normal (no preventDefault above).
+    });
+
+    // Note: the side step-by-step workflow animation (#loginxSteps) is
+    // driven entirely by CSS keyframes in login1-redesign.css, not by
+    // script - that way it keeps animating even on a page load where,
+    // for whatever reason, this JS file itself didn't come through.
+});
+
+    </script>
+}
