@@ -49,6 +49,7 @@
   <ItemGroup>
     <Folder Include="Views\Shared\FrontEnd\CSS\" />
     <Folder Include="Views\Shared\FrontEnd\JS\" />
+    <Folder Include="Views\Shared\OLDitems\" />
     <Folder Include="wwwroot\CSWMS\assests\IMG\" />
     <Folder Include="wwwroot\CSWMS\assests\CommonMethods\" />
   </ItemGroup>

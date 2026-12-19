@@ -1,101 +1,257 @@
 ﻿@model CSWMS.Models.ViewModel.FeedBackViewModel
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Shared/_LayoutFull.cshtml";
 }
+@{
+    var hasRows = Model.FeedBackList != null && Model.FeedBackList.Count > 0;
+    var totalCount = 0;
+    var zoneCount = 0;
+    var oldestDays = 0;
+    var topStatusName = "-";
+    var topStatusCount = 0;
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-<script src='https://kit.fontawesome.com/a076d05399.js' crossorigin='anonymous'></script>
-<div class="card shadow-sm border-0 tablebody">
-    <div class="card-header TableHeader">
-        <h3 class="card-title tableheadertext" style="color: white !important">Assign List for Feedback</h3>
-    </div>
-    <div class="card-body">
-
-        <table id="locationTable" class="table table-hover align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th>Ticket ID</th>
-                    <th>Product Name</th>
-                    <th>Customer Name</th>
-                    <th>Contact No</th>
-                    <th>Customer Address</th>
-                    <th>Assign Person</th>
-                    <th>Assign Zone</th>
-                    <th>Status Name</th>
-                    <th>Complain Date</th>
-                    <th class="text-center">SendToFeedback</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @foreach (var item in Model.FeedBackList)
-                {
-                    <tr>
-                        <td>@item.TicketID</td>
-                        <td>@item.ProductName</td>
-                        <td>@item.CustomerName</td>
-                        <td>@item.CustomerContactNo</td>
-                        <td>@item.CustomerAddress</td>
-                        <td>@item.TechnicianName</td>
-                        <td>@item.ZoneName</td>
-                        <td>@item.StatusName</td>
-                        <td>@item.EntryDate</td>
-                        <td class="text-center">
-                            <a asp-area=""
-                               asp-controller="FeedbackList"
-                               asp-action="FeedBackPage"
-                               asp-route-id="@item.TicketID"
-                               class="btn btn-sm btn-warning me-1">
-                                <i class="fas fa-arrow-alt-circle-right"></i>
-                            </a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-
-        </table>
-
-    </div>
-</div>
-
-<!-- JS -->
-<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-<!--Data Table-->
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-
-<script>
-    $(document).ready(function () {
-        $('#locationTable').DataTable({
-            pageLength: 5,
-            lengthMenu: [5, 10, 25, 50],
-            ordering: true,
-            searching: true,
-            paging: true,
-            info: true,
-            autoWidth: false,
-            responsive: true, // ✅ better UI
-
-            language: {
-                search: "🔍 Search:",
-                lengthMenu: "Show _MENU_ entries",
-                zeroRecords: "No matching locations found",
-                info: "Showing _START_ to _END_ of _TOTAL_ locations",
-                infoEmpty: "No data available"
-            },
-
-            columnDefs: [
-                { orderable: false, targets: 5 } // action column
-            ]
-        });
-    });
-  
-    function confirmDelete() {
-        return confirm("⚠️ Are you sure you want to delete?");
+    if (hasRows)
+    {
+        totalCount = Model.FeedBackList.Count;
+        zoneCount = Model.FeedBackList.Select(x => x.ZoneName).Distinct().Count();
+        var oldest = Model.FeedBackList.Min(x => x.EntryDate);
+        if (oldest.HasValue)
+        {
+            oldestDays = (int)(DateTime.Now - oldest.Value).TotalDays;
+        }
+        var statusGroup = Model.FeedBackList
+            .GroupBy(x => x.StatusName)
+            .OrderByDescending(g => g.Count())
+            .FirstOrDefault();
+        if (statusGroup != null)
+        {
+            topStatusName = statusGroup.Key;
+            topStatusCount = statusGroup.Count();
+        }
     }
-</script>
-<!--Data Table-->
+
+    string StatusClass(string status)
+    {
+        if (string.IsNullOrEmpty(status)) return "blue";
+        var s = status.Trim().ToLower();
+        // if (s.Contains("complete") || s.Contains("solved") || s.Contains("close")) return "green";
+        // if (s.Contains("cancel")) return "orange";
+        if (s.Contains("pending") || s.Contains("progress") || s.Contains("wait")) return "amber";
+        if (s.Contains("unsolve") || s.Contains("reject") || s.Contains("fail")) return "red";
+        return "blue";
+    }
+}
+<div class="tal-page container-fluid p-3 p-md-4">
+    <!-- ===== Page header ===== -->
+    <section class="tal-hero mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 position-relative">
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="tal-hero-icon"><i class="bi bi-person-vcard"></i></div>
+                    <div>
+                        <div class="tal-eyebrow">Feedback Management</div>
+                        <h1 class="tal-title mb-1">Feedback</h1>
+                    </div>
+                </div>
+                <div>
+                    <ol class="tal-steps list-unstyled d-flex flex-wrap gap-2 mb-0  position-relative" aria-label="Assignment flow">
+                        <li class="tal-step"><i class="bi bi-person-vcard"></i> Assign supervisor</li>
+                        <li class="tal-step"><i class="bi bi-person-plus-fill"></i> Assign technician</li>
+                        <li class="tal-step is-current"><i class="bi bi-chat-left-text me-2"></i>Ticket Feedback</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+    @if (hasRows)
+    {
+        <div class="row g-3 kpi-row">
+            <div class="col-lg-3 col-md-6 col-6">
+                <div class="kpi">
+                    <div class="kpi-icon"><i class="bi bi-card-checklist"></i></div>
+                    <div>
+                        <div class="label">Total Awaiting</div>
+                        <div class="value">@totalCount</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-6">
+                <div class="kpi info">
+                    <div class="kpi-icon"><i class="bi bi-geo-alt"></i></div>
+                    <div>
+                        <div class="label">Zones Covered</div>
+                        <div class="value">@zoneCount</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-6">
+                <div class="kpi warn">
+                    <div class="kpi-icon"><i class="bi bi-hourglass-split"></i></div>
+                    <div>
+                        <div class="label">Oldest Entry</div>
+                        <div class="value">@oldestDays <small style="font-size:.6em;font-weight:600;">days</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-6">
+                <div class="kpi good">
+                    <div class="kpi-icon"><i class="bi bi-bar-chart"></i></div>
+                    <div>
+                        <div class="label">Top Status</div>
+                        <div class="value" style="font-size:1rem;">@topStatusName <small style="color:var(--muted);font-weight:600;">(@topStatusCount)</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!hasRows)
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox" style="font-size:2.2rem;"></i>
+            <p class="mt-2 mb-0">No tickets are currently awaiting feedback.</p>
+        </div>
+    }
+    else
+    {
+        <!-- ===== Ticket list ===== -->
+        <section class="tal-card mt-3">
+            <div class="tal-card-head d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-ticket-detailed tal-card-head-icon"></i>
+                    <h2 class="tal-card-title mb-0">Tickets waiting for a Feedback</h2>
+                </div>
+                <div class="tal-pending">
+                    <span class="tal-pending-dot"></span>
+                    <span id="pendingPill" class="tal-pending-text">@Model.FeedBackList.Count() pending</span>
+                </div>
+            </div>
+
+            <div class="tal-card-body">
+                <table id="locationTable" class="table tal-table align-middle w-100">
+                    <thead>
+                        <tr>
+                            <th>Ticket &amp; Date</th>
+                            <th>Customer</th>
+                            <th>Location</th>
+                            <th>Assign Person &amp; Zone</th>
+                            <th>Status Name</th>
+                            <th>Product &amp; Problem</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.FeedBackList)
+                        {
+                            <tr>
+                                <td data-label="Ticket" data-order="@item.TicketID">
+                                    <span class="tal-ticket">#@item.TicketID</span>
+                                    <div class="tal-date"><i class="bi bi-calendar3"></i><span>@(item.EntryDate?.ToString("dd/MM/yyyy") ?? "")</span></div>
+                                </td>
+                                <td data-label="Customer">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="tal-avatar"><i class="bi bi-person-fill"></i></span>
+                                        <div class="min-w-0">
+                                            <div class="tal-name">@item.CustomerName</div>
+                                            <a class="tal-phone" href="tel:@item.CustomerContactNo"><i class="bi bi-telephone"></i> @item.CustomerContactNo</a>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="Location">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <i class="bi bi-geo-alt-fill tal-loc-icon"></i>
+                                        <span class="tal-loc">@item.CustomerAddress</span>
+                                    </div>
+                                </td>
+                                <td data-label="Assign Person">
+                                    <span class="tal-pill tal-pill-product"><i class="bi bi-person-badge"></i> @item.TechnicianName</span>
+									<br />
+                                    <span><i class="bi bi-geo"></i> @item.ZoneName</span>
+                                </td>
+                                <td data-label="Status Name">
+                                    <div class="tal-problem tal-status @StatusClass(item.StatusName)">@item.StatusName</div>
+                                </td>
+                                <td data-label="Product">
+                                    <span class="tal-pill tal-pill-product"><i class="bi bi-box-seam"></i> @item.ProductName</span>
+                                    <div class="tal-problem">@item.ProblemName</div>
+                                </td>
+                                <td data-label="Action" class="text-end">
+                                    <button type="button"
+                                            class="btn tal-btn-assign assign-btn open-assign"
+                                            data-id="@item.TicketID"
+                                            data-customer="@item.CustomerName"
+                                            onclick="window.location.href='/FeedbackList/FeedBackPage'"
+                                            aria-label="Assign supervisor to ticket @item.TicketID">
+                                        <i class="fas fa-arrow-alt-circle-right"></i><span>Feedback</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+</div>
+<style>
+    .tal-pillUnsolve {
+        background-color: lightcoral;
+        color: #721c24;
+        border-radius: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .tal-status {
+        display: inline-block;
+        border-radius: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+        .tal-status.green {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .tal-status.amber {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .tal-status.red {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .tal-status.orange {
+            background-color: #ffedd5;
+            color: #9a3412;
+        }
+
+        .tal-status.blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+    .kpi {
+        display: flex;
+        flex-direction: unset !important;
+        justify-content: center;
+        align-content: center;
+    }
+
+    .kpi {
+        background-color: lightpink;
+    }
+        .kpi.info {
+            background-color: lightcyan;
+        }
+
+    .kpi-icon {
+        margin-top: 6%;
+        margin-right: 5%;
+    }
+</style>

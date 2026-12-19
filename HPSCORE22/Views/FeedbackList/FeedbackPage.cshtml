@@ -1,4 +1,4 @@
-﻿@model CSWMS.Models.ViewModel.FeedBackViewModel
+@model CSWMS.Models.ViewModel.FeedBackViewModel
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -12,299 +12,508 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
       rel="stylesheet" />
-<div class="container">
+<style>
+    .feedback-form-page {
+        --primary: #4f46e5;
+        --primary-2: #7c3aed;
+        --ink: #1e1b2e;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --bg-soft: #f8f8fc;
+        color: var(--ink);
+    }
 
-    <div class="row">
+    .feedback-form-page .hero {
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        border-radius: 16px;
+        padding: 1.5rem 1.75rem;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px rgba(79, 70, 229, .18);
+    }
 
-        <div class="card shadow-sm border-0 mt-3">
+    .feedback-form-page .hero-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex: 0 0 auto;
+    }
 
-            <div class="card-header" style="background-color: lightskyblue;">
-                <h4>Feedback Info</h4>
-            </div>
+    .feedback-form-page .hero h4 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
 
-            @using (Html.BeginForm("FeedbackSave", "FeedbackList", FormMethod.Post,
-                        new { @class = "form-inline" }))
-            {
+    .feedback-form-page .hero p {
+        margin: .2rem 0 0;
+        opacity: .9;
+        font-size: .88rem;
+    }
 
-                <div class="card-body">
+    .feedback-form-page .section-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem 1.5rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 1px 2px rgba(30, 27, 75, .04);
+    }
 
-                    <div class="row" style="padding:2%">
-                        <div class="col-md-4">
-                            <label>Ticket ID</label>
-                            @Html.TextBoxFor(
-                            m => m.FeedBackDetails.TicketID,
-                                                new { @class = "form-control", @readonly = "readonly" })
-                    </div>
-                        <div class="col-md-4">
-                        <label>Customer Name</label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.CustomerName,
-                                                new { @class = "form-control", @readonly = "readonly" })
-                    </div>
-                        <div class="col-md-4">
-                        <label>Contact No</label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.CustomerContactNo,
-                                                new { @class = "form-control", @readonly = "readonly" })
-                    </div>
-                        <div class="col-md-4">
-                        <label>Location</label>
-                        @Html.TextAreaFor(
-                                                m => m.FeedBackDetails.CustomerAddress,
-                                                new { @class = "form-control", @readonly = "readonly" })
-                    </div>
-                        <div class="col-md-4">
-                        <label>Product</label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.ProductName,
-                                                new { @class = "form-control", @readonly = "readonly" })
-                    </div>
-                    <!-- BRAND -->
-                       <div class="col-md-4">
-                        <label>Brand Name</label>
+    .feedback-form-page .section-title {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        font-weight: 700;
+        font-size: 1.02rem;
+        color: var(--ink);
+        margin-bottom: 1.1rem;
+        padding-bottom: .6rem;
+        border-bottom: 1px solid var(--border);
+    }
 
-                        @Html.DropDownList(
-                                                "AssingedZone",
-                                                new SelectList(
-                                                Model.BrandList,
-                                                "GroupId",
-                                                "GroupName"
-                                                ),
-                                                "Select Brand",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                    id = "BrandID"
-                                                })
-                    </div>
-                    <!-- CLASS -->
-                         <div class="col-md-4">
+    .feedback-form-page .section-title i {
+        color: var(--primary);
+        font-size: 1.05rem;
+    }
 
-                        <label>Class Name</label>
+    .feedback-form-page label {
+        font-size: .78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        color: var(--muted);
+        margin-bottom: .3rem;
+        display: inline-block;
+    }
 
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.ItemId,
-                                                new SelectList(
-                                                Model.ItemList,
-                                                "ItemId",
-                                                "ItemName"
-                                                ),
-                                                "Select Class",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                    id = "classID"
-                                                })
+    .feedback-form-page .form-control {
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        padding: .5rem .75rem;
+        transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
 
-                    </div>
-                    <!-- PRODUCT -->
-                    <div class="col-md-4">
-                        <label>Product Name</label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.ProductId,
-                                                new SelectList(
-                                                Model.ProductList,
-                                                "ProductId",
-                                                "ProductName"
-                                                ),
-                                                "Select Product",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                    id = "productID"
-                                                })
+    .feedback-form-page .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .12);
+    }
 
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Product Serial No
-                        </label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.SerialNo,
-                                                new { @class = "form-control" })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Product Qty
-                        </label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.ProductQty,
-                                                new { @class = "form-control", @readonly = "readonly" })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Sales Date
-                        </label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.PurchaseDate,
-                                                new { @class = "form-control", @type = "date" })
-                    </div>
-                    <div class="col-md-4">
-                        <label>Actual Problem</label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.ActualProblemId,
-                                                Enumerable.Empty<SelectListItem>(),
-                                                "Select Actual Problem",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                    id = "actualproID"
-                                                })
-                    </div>
-                    <div class="col-md-4">
-                        <label>Sub Problem</label>
-                        <select class="select2" multiple="multiple" data-placeholder="Select a Sub Problem" style="width: 100%;" id="subproblemID">
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Solved By
-                        </label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.SolvedBy,
-                                                new SelectList(
-                                                Model.SolvedBy,
-                                                "TechnicianId",
-                                                "TechnicianName"
-                                                ),
-                                                "Select Solved by",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Assist 1
-                        </label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.AssistId1,
-                                                new SelectList(
-                                                Model.AssistBy1,
-                                                "TechnicianId",
-                                                "TechnicianName"
-                                                ),
-                                                "Select Assist by",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Assist 2
-                        </label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.AssistId2,
-                                                new SelectList(
-                                                Model.AssistBy2,
-                                                "TechnicianId",
-                                                "TechnicianName"
-                                                ),
-                                                "Select Assist by",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Status
-                        </label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.StatusId,
-                                                new SelectList(
-                                                Model.StatusList,
-                                                "StatusId",
-                                                "StatusName"
-                                                ),
-                                                "Select Status",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Status
-                        </label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.StatusId,
-                                                new SelectList(
-                                                Model.StatusList,
-                                                "StatusId",
-                                                "StatusName"
-                                                ),
-                                                "Select Status",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Complain Type
-                        </label>
-                        @Html.DropDownListFor(
-                                                m => m.FeedBackDetails.StatusId,
-                                                new SelectList(
-                                                Model.ComplainTypes,
-                                                "CTypeId",
-                                                "ComTypeName"
-                                                ),
-                                                "Select Complain Type",
-                                                new
-                                                {
-                                                    @class = "form-control",
-                                                })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Bill Amount
-                        </label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.BillAmount,
-                                                new { @class = "form-control" })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Transaction ID
-                        </label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.TransactionId,
-                                                new { @class = "form-control" })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Remarks
-                        </label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.Remarks,
-                                                new { @class = "form-control" })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            Barcode No
-                        </label>
-                        @Html.TextBoxFor(
-                                                m => m.FeedBackDetails.BarcodeNo,
-                                                new { @class = "form-control" })
-                    </div>
-                    <div class="col-md-4">
-                        <label>
-                            File Upload
-                        </label>
-                        <input class="form-control" type="file" id="formFile">
-                    </div>
+    .feedback-form-page .form-control[readonly] {
+        background: var(--bg-soft);
+        color: var(--muted);
+    }
+
+    .feedback-form-page .row > div {
+        margin-bottom: 1rem;
+    }
+
+    .feedback-form-page .upload-box {
+        border: 1.5px dashed var(--border);
+        border-radius: 10px;
+        background: var(--bg-soft);
+        padding: .55rem .75rem;
+        transition: border-color .15s ease, background .15s ease;
+    }
+
+    .feedback-form-page .upload-box:hover {
+        border-color: var(--primary);
+        background: #eef2ff;
+    }
+
+    .feedback-form-page .btn-submit {
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        padding: .6rem 1.8rem;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(79, 70, 229, .15);
+        transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+        float: none !important;
+    }
+
+    .feedback-form-page .btn-submit:hover {
+        opacity: .95;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(79, 70, 229, .3);
+    }
+
+    .feedback-form-page .submit-row {
+        display: flex;
+        justify-content: flex-end;
+        padding: 1.25rem .25rem 0;
+    }
+
+    /* Select2 brand match */
+    .feedback-form-page .select2-container--default .select2-selection--single {
+        border-radius: 10px !important;
+        border: 1px solid var(--border) !important;
+        height: 42px !important;
+        padding: .2rem .25rem;
+    }
+
+    .feedback-form-page .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 38px !important;
+        color: var(--ink);
+    }
+
+    .feedback-form-page .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+    }
+
+    .feedback-form-page .select2-container--default .select2-selection--multiple {
+        border-radius: 10px !important;
+        border: 1px solid var(--border) !important;
+        min-height: 42px;
+    }
+
+    .feedback-form-page .select2-container--default.select2-container--open .select2-selection--single,
+    .feedback-form-page .select2-container--default.select2-container--open .select2-selection--multiple {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .12);
+    }
+
+    .feedback-form-page .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: var(--primary) !important;
+    }
+
+    .feedback-form-page .select2-container--default .select2-selection--single .select2-selection__clear {
+        color: var(--muted);
+    }
+</style>
+<div class="container feedback-form-page">
+
+    <div class="hero">
+        <div class="hero-icon"><i class="fas fa-comment-dots"></i></div>
+        <div>
+            <h4>Feedback Info</h4>
+            <p>Record the technician's resolution details for this ticket.</p>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("FeedbackSave", "FeedbackList", FormMethod.Post,
+                new { @class = "form-inline" }))
+    {
+
+        <!-- ===== Ticket & Customer ===== -->
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-id-card"></i> Ticket &amp; Customer</div>
+            <div class="row">
+                <div class="col-md-4">
+                    <label>Ticket ID</label>
+                    @Html.TextBoxFor(
+                    m => m.FeedBackDetails.TicketID,
+                                        new { @class = "form-control", @readonly = "readonly" })
                 </div>
-                <button type="submit" class="btn btn-outline-success" style="float:right">Submit</button>
+                <div class="col-md-4">
+                    <label>Customer Name</label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.CustomerName,
+                                            new { @class = "form-control", @readonly = "readonly" })
+                </div>
+                <div class="col-md-4">
+                    <label>Contact No</label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.CustomerContactNo,
+                                            new { @class = "form-control", @readonly = "readonly" })
+                </div>
+                <div class="col-md-4">
+                    <label>Location</label>
+                    @Html.TextAreaFor(
+                                            m => m.FeedBackDetails.CustomerAddress,
+                                            new { @class = "form-control", @readonly = "readonly" })
+                </div>
+                <div class="col-md-4">
+                    <label>Product</label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.ProductName,
+                                            new { @class = "form-control", @readonly = "readonly" })
+                </div>
             </div>
-           
-                        }
-
         </div>
 
-    </div>
+        <!-- ===== Product Classification ===== -->
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-boxes-stacked"></i> Product Classification</div>
+            <div class="row">
+                <!-- BRAND -->
+                <div class="col-md-4">
+                    <label>Brand Name</label>
+
+                    @Html.DropDownList(
+                                            "AssingedZone",
+                                            new SelectList(
+                                            Model.BrandList,
+                                            "GroupId",
+                                            "GroupName"
+                                            ),
+                                            "Select Brand",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                                id = "BrandID"
+                                            })
+                </div>
+                <!-- CLASS -->
+                <div class="col-md-4">
+
+                    <label>Class Name</label>
+
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.ItemId,
+                                            new SelectList(
+                                            Model.ItemList,
+                                            "ItemId",
+                                            "ItemName"
+                                            ),
+                                            "Select Class",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                                id = "classID"
+                                            })
+
+                </div>
+                <!-- PRODUCT -->
+                <div class="col-md-4">
+                    <label>Product Name</label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.ProductId,
+                                            new SelectList(
+                                            Model.ProductList,
+                                            "ProductId",
+                                            "ProductName"
+                                            ),
+                                            "Select Product",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                                id = "productID"
+                                            })
+
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Product Serial No
+                    </label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.SerialNo,
+                                            new { @class = "form-control" })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Product Qty
+                    </label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.ProductQty,
+                                            new { @class = "form-control", @readonly = "readonly" })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Sales Date
+                    </label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.PurchaseDate,
+                                            new { @class = "form-control", @type = "date" })
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Problem Diagnosis ===== -->
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-magnifying-glass"></i> Problem Diagnosis</div>
+            <div class="row">
+                <div class="col-md-4">
+                    <label>Actual Problem</label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.ActualProblemId,
+                                            Enumerable.Empty<SelectListItem>(),
+                                            "Select Actual Problem",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                                id = "actualproID"
+                                            })
+                </div>
+                <div class="col-md-4">
+                    <label>Sub Problem</label>
+                    <select class="select2" multiple="multiple" data-placeholder="Select a Sub Problem" style="width: 100%;" id="subproblemID">
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Resolution ===== -->
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-user-gear"></i> Resolution</div>
+            <div class="row">
+                <div class="col-md-4">
+                    <label>
+                        Solved By
+                    </label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.SolvedBy,
+                                            new SelectList(
+                                            Model.SolvedBy,
+                                            "TechnicianId",
+                                            "TechnicianName"
+                                            ),
+                                            "Select Solved by",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                            })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Assist 1
+                    </label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.AssistId1,
+                                            new SelectList(
+                                            Model.AssistBy1,
+                                            "TechnicianId",
+                                            "TechnicianName"
+                                            ),
+                                            "Select Assist by",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                            })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Assist 2
+                    </label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.AssistId2,
+                                            new SelectList(
+                                            Model.AssistBy2,
+                                            "TechnicianId",
+                                            "TechnicianName"
+                                            ),
+                                            "Select Assist by",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                            })
+                </div>
+                <div class="col-md-6">
+                    <label>
+                        Status
+                    </label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.StatusId,
+                                            new SelectList(
+                                            Model.StatusList,
+                                            "StatusId",
+                                            "StatusName"
+                                            ),
+                                            "Select Status",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                            })
+                </div>
+                <div class="col-md-6">
+                    <label>
+                        Status
+                    </label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.StatusId,
+                                            new SelectList(
+                                            Model.StatusList,
+                                            "StatusId",
+                                            "StatusName"
+                                            ),
+                                            "Select Status",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                            })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Complain Type
+                    </label>
+                    @Html.DropDownListFor(
+                                            m => m.FeedBackDetails.StatusId,
+                                            new SelectList(
+                                            Model.ComplainTypes,
+                                            "CTypeId",
+                                            "ComTypeName"
+                                            ),
+                                            "Select Complain Type",
+                                            new
+                                            {
+                                                @class = "form-control select2-enhance",
+                                            })
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Billing & Attachment ===== -->
+        <div class="section-card">
+            <div class="section-title"><i class="fas fa-file-invoice-dollar"></i> Billing &amp; Attachment</div>
+            <div class="row">
+                <div class="col-md-4">
+                    <label>
+                        Bill Amount
+                    </label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.BillAmount,
+                                            new { @class = "form-control" })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Transaction ID
+                    </label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.TransactionId,
+                                            new { @class = "form-control" })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Remarks
+                    </label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.Remarks,
+                                            new { @class = "form-control" })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        Barcode No
+                    </label>
+                    @Html.TextBoxFor(
+                                            m => m.FeedBackDetails.BarcodeNo,
+                                            new { @class = "form-control" })
+                </div>
+                <div class="col-md-4">
+                    <label>
+                        File Upload
+                    </label>
+                    <div class="upload-box">
+                        <input class="form-control border-0 bg-transparent p-0" type="file" id="formFile">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="submit-row">
+            <button type="submit" class="btn btn-submit"><i class="fas fa-paper-plane me-2"></i>Submit</button>
+        </div>
+
+    }
 
 </div>
 
@@ -313,6 +522,14 @@
     $(document).ready(function () {
     $("#subproblemID").select2({
         placeholder: "Select Sub Problems",
+        allowClear: true,
+        width: "100%"
+    });
+
+    // Style the Brand / Class / Product / Actual Problem / Complain Type /
+    // Solved By / Assist 1 / Assist 2 / Status dropdowns the same way
+    // (view-only enhancement; names, ids and bindings are unchanged).
+    $(".select2-enhance").select2({
         allowClear: true,
         width: "100%"
     });
@@ -325,11 +542,13 @@
             $("#classID").append(
                 '<option value="">Select Class</option>'
             );
+            $("#classID").trigger("change");
 
             $("#productID").empty();
             $("#productID").append(
                 '<option value="">Select Product</option>'
             );
+            $("#productID").trigger("change");
 
             if (brandId != "") {
 
@@ -359,6 +578,8 @@
                                 );
 
                             });
+                        // Refresh Select2 display with the newly loaded options
+                        $("#classID").trigger("change");
                     },
 
                     error: function () {
@@ -381,6 +602,7 @@
             $("#productID").append(
                 '<option value="">Select Product</option>'
             );
+            $("#productID").trigger("change");
 
             if (classId != "") {
 
@@ -424,7 +646,8 @@
                                 );
 
                             });
-
+                        // Refresh Select2 display with the newly loaded options
+                        $("#productID").trigger("change");
                     },
 
                     error: function () {
@@ -446,6 +669,7 @@
             $("#actualproID").append(
                 '<option value="">Select Product</option>'
             );
+            $("#actualproID").trigger("change");
 
             if (classId != "") {
 
@@ -474,7 +698,8 @@
                                 );
 
                             });
-
+                        // Refresh Select2 display with the newly loaded options
+                        $("#actualproID").trigger("change");
                     },
 
                     error: function () {
@@ -496,6 +721,7 @@
             $("#actualproID").append(
                 '<option value="">Select Product</option>'
             );
+            $("#actualproID").trigger("change");
 
             if (classId != "") {
 
@@ -524,7 +750,8 @@
                                 );
 
                             });
-
+                        // Refresh Select2 display with the newly loaded options
+                        $("#actualproID").trigger("change");
                     },
 
                     error: function () {
